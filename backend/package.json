@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-"scripts": {
-  "dev": "nodemon --env-file=.env src/index.js"
-},
+  "scripts": {
+    "dev": "nodemon --env-file=.env src/index.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -29,9 +29,11 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.112",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "express": "^5.3.0",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "svix": "^2.11.2"
   }
 }
