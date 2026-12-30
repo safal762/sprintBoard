@@ -1,4 +1,4 @@
-import express, { json } from "express";
+import express from "express";
 import { limit } from "./constant.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -21,11 +21,17 @@ app.use(
 );
 
 
-app.use(clerkMiddleware())
-
-app.use(express.json({ limit: limit }));
-app.use(express.urlencoded({ limit: limit, extended: true }));
-
+app.use(express.json({ limit }));
+app.use(express.urlencoded({ limit, extended: true }));
 app.use(cookieParser());
+
+app.use(clerkMiddleware());
+
+
+// routes
+
+import { workspaceRouter } from "./routes/workspace.route.js";
+
+app.use("/api/v1/workspace",workspaceRouter)
 
 export { app };
