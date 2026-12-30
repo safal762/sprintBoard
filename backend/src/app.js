@@ -7,6 +7,8 @@ import {clerkMiddleware} from "@clerk/express"
 import { webhookRouter } from "./routes/user.routes.js";
 const app = express();
 
+app.use(clerkMiddleware());
+
 app.use(
   cors({
     origin: process.env.CORS_URL,
@@ -25,7 +27,7 @@ app.use(express.json({ limit }));
 app.use(express.urlencoded({ limit, extended: true }));
 app.use(cookieParser());
 
-app.use(clerkMiddleware());
+
 
 
 // routes
