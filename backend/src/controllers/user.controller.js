@@ -7,7 +7,7 @@ import { User } from "../models/user.model.js"
 
 const clerkWebhook=asyncHandeler(async(req,res)=>{
     const evt = await verifyWebhook(req,{
-        signingSecret:process.env.CLERK_WEBHOOK_SIGNING_SECRET
+        signingSecret:process.env.CLERK_WEBHOOK_SIGNING_SECRET  // verifies the secret token 
     })
 
     const {type,data}=evt
@@ -24,8 +24,6 @@ const clerkWebhook=asyncHandeler(async(req,res)=>{
 
     switch(type){
         case "user.created":
-       console.log("Email addresses:", email_addresses);
-console.log("Primary email ID:", primary_email_address_id);
 
         const primaryEmail=email_addresses.find((email)=>{
             return email.id == primary_email_address_id

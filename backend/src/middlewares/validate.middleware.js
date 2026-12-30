@@ -1,8 +1,7 @@
 import {apiError} from "../utils/apiError.js"
 
 export const validator=(schema)=>(req,res,next)=>{
-      console.log("Content-Type:", req.headers["content-type"]);
-    console.log("Request Body:", req.body);
+
     const result=schema.safeParse({
         body:req.body,
         params:req.params,

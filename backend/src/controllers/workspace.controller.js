@@ -9,7 +9,7 @@ const createWorkspace = asyncHandeler(async (req, res) => {
 
   const clerkId = req.auth().userId;
 
-  const user = await User.findOne({ clerkId });
+  const user = await User.findOne({clerkId});
 
   if (!user) {
     throw new apiError(404, "User not found");
