@@ -3,9 +3,9 @@ import {apiError} from "../utils/apiError.js"
 export const validator=(schema)=>(req,res,next)=>{
 
     const result=schema.safeParse({
-        body:req.body,
-        params:req.params,
-        query:req.query
+        body:req.body ?? {},
+        params:req.params ?? {},
+        query:req.query ?? {}
     })  // the data from req.body is passed in the user.validator.js and checked inside it and return the data 
     //returns a result object without throwing a validation error. if used the safeParse
 
@@ -15,7 +15,9 @@ export const validator=(schema)=>(req,res,next)=>{
         .json(new apiError(400,"validation failed",result.error.issues))
     }
 
-    req.body=result.data.body
+     req.validatedBody = result.data.body;
+     req.validatedParams = result.data.params;
+     req.validatedQuery = result.data.query;
 
     next()
 }

@@ -3,13 +3,14 @@ import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
 import { Workspace } from "../models/workspace.model.js";
 import { User } from "../models/user.model.js";
+import mongoose from "mongoose";
 
 const createWorkspace = asyncHandeler(async (req, res) => {
   const { workspace, description } = req.body;
 
   const clerkId = req.auth().userId;
 
-  const user = await User.findOne({clerkId});
+  const user = await User.findOne({ clerkId });
 
   if (!user) {
     throw new apiError(404, "User not found");
@@ -52,4 +53,88 @@ const createWorkspace = asyncHandeler(async (req, res) => {
     .json(new apiResponse(201, "Workspace successfully created", workSpace));
 });
 
-export { createWorkspace };
+const getWorkspace = asyncHandeler(async (req, res) => {
+  const { workspace } = req.validatedQuery;
+
+  const clerkId = req.auth().userId;
+  console.log(req.auth())
+console.log(clerkId)
+  const user = await User.findOne({ clerkId });
+  if (!user) {
+    throw new apiError(404, "user not found");
+  }
+
+  const workSpace = await Workspace.findOne({ workspace, owner: user._id });
+
+  if (!workSpace) {
+    throw new apiError(404, "workspace not found");
+  }
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, "workspace fetched successfully", workSpace));
+});
+
+const updateWorkspace = asyncHandeler(async (req, res) => {
+  const { workspaceId } = req.validatedParams;
+  const { workspace } = req.validatedBody;
+  if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+    throw new apiError(400, "id is not valid");
+  }
+
+  const clerkId = req.auth().userId;
+
+  const user = await User.findOne({ clerkId });
+
+  if (!user) {
+    throw new apiError(404, "user not found");
+  }
+
+  const workSpace = await Workspace.findOneAndUpdate(
+    { _id:workspaceId, owner: user._id },
+    {
+      $set: {
+        workspace,
+      },
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  );
+
+  if (!workSpace) {
+   throw new apiError(404, "workspace not found");
+  }
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, "workspace updated successfully", workSpace));
+});
+
+const deleteWorkspace=asyncHandeler(async(req,res)=>{
+  const {workspaceId}=req.validatedParams
+
+  if(!mongoose.Types.ObjectId.isValid(workspaceId)){
+    throw new apiError(401,"id is not valid")
+  }
+
+  const clerkId=req.auth().userId
+
+  const user=await User.findOne({clerkId})
+
+  if(!user){
+    throw new apiError(404,"user not found")
+  }
+
+ const workSpace = await Workspace.deleteOne({_id:workspaceId,owner:user._id})
+
+ if(workSpace.deletedCount === 0){ // checks weather the workspace is deleted or not if deleted it sends {acknowldge:true,deletedCount:1} // and we check on the basis of that 
+  throw new apiError(404,"workspace not found")
+ }
+  return res
+  .status(200)
+  .json(new apiResponse(200,"workspace deleted successfully",{}))
+})
+
+export { createWorkspace, getWorkspace, updateWorkspace,deleteWorkspace };
