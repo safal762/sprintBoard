@@ -9,6 +9,7 @@ import {
 import {
   createWorkspace,
   deleteWorkspace,
+  getAllWorkspace,
   getWorkspace,
   updateWorkspace,
 } from "../controllers/workspace.controller.js";
@@ -31,4 +32,5 @@ workspaceRouter
   .route("/delete-workspace/:workspaceId")
   .delete(verifyAuth, validator(deleteWorkspaceSchema), deleteWorkspace);
 
+  workspaceRouter.route("/get-allworkspaces").get(verifyAuth,getAllWorkspace)
 export { workspaceRouter };

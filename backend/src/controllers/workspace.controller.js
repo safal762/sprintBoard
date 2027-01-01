@@ -137,4 +137,23 @@ const deleteWorkspace=asyncHandeler(async(req,res)=>{
   .json(new apiResponse(200,"workspace deleted successfully",{}))
 })
 
-export { createWorkspace, getWorkspace, updateWorkspace,deleteWorkspace };
+const getAllWorkspace=asyncHandeler(async(req,res)=>{
+  const  clerkId=req.auth().userId
+  const user=await User.findOne({clerkId})
+
+  if(!user){
+    throw new apiError(404,"user not found")
+  }
+
+  const workSpace=await Workspace.find({owner:user._id})
+
+  if(!workSpace){
+    throw new apiError(404,"workspace not found")
+  }
+
+  return res
+  .status(200)
+  .json(new apiResponse(200,"workSpaces fetched successfully",workSpace))
+})
+
+export { createWorkspace, getWorkspace, updateWorkspace,deleteWorkspace,getAllWorkspace };

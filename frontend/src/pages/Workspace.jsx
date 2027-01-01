@@ -1,21 +1,26 @@
+import axios from "axios";
+import { useEffect } from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom"; // or your router's Link
+import { axiosImplementation } from "../axiosImplementation";
 
-const INITIAL_WORKSPACES = [
-  {
-    id: "ws-1",
-    name: "Product Launch",
-    description: "Core roadmap, sprint planning, and release milestones.",
-    boards: 4,
-    members: 6,
-    updatedAt: "2h ago",
-    color: "bg-indigo-500",
-  }
-];
 
 export default function Workspaces() {
-  const [workspaces] = useState(INITIAL_WORKSPACES);
+  const [workspaces,setWorkspaces] = useState([]);
 
+  useEffect(()=>{
+    ;(async()=>{
+      try {
+        const response = await axiosImplementation.get("/workspace/get-allworkspaces")
+        console.log(response.data.data)
+        setWorkspaces(response.data.data)
+      } catch (error) {
+        console.log("workspace::error",error.response?.data?.message || error.message)
+      }
+    })()
+
+    console.log(typeof workspaces)
+  },[])
   return (
     <main className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -43,7 +48,8 @@ export default function Workspaces() {
 
         {/* Workspaces Grid */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {workspaces.map((ws) => (
+          {workspaces && (
+            workspaces.map((ws) => (
             <Link
               key={ws.id}
               to={`/workspace/${ws.id}`}
@@ -55,12 +61,20 @@ export default function Workspaces() {
                     <span
                       className={`h-3 w-3 shrink-0 rounded-full ${ws.color}`}
                     />
+                    <div
+  className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold text-white`}
+  style={{
+    backgroundColor:ws.color
+  }}
+>
+  {ws.initials}
+</div>
                     <h2 className="text-base font-semibold text-slate-900 transition-colors group-hover:text-indigo-600">
-                      {ws.name}
+                      {ws.workspace}
                     </h2>
                   </div>
                   <span className="text-xs font-medium text-slate-400">
-                    {ws.updatedAt}
+                    {new Date(ws.updatedAt).toLocaleTimeString()}
                   </span>
                 </div>
 
@@ -74,7 +88,8 @@ export default function Workspaces() {
                 <span>{ws.members} members</span>
               </div>
             </Link>
-          ))}
+          ))
+          )}
 
         </div>
       </div>

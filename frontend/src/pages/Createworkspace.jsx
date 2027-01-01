@@ -2,11 +2,21 @@
 import { Inputfeild } from '../components/Inputfeild'
 import {useForm} from "react-hook-form"
 import { Button } from '../components/Button'
+import { axiosImplementation } from '../axiosImplementation'
+import {useNavigate} from "react-router-dom"
 export  function Createworkspace() {
     const {register,handleSubmit,formState:{errors}}=useForm()
-
+    const navigate=useNavigate()
     const createWorkspace=async(data)=>{
-        console.log(data)
+      try {
+          const response=await axiosImplementation.post("/workspace/create-workspace",data)
+        navigate("/workspace",{
+          state:response.data
+        })
+      } catch (error) {
+        console.log("createWorkspace::error",error.response?.data?.message || error.message)
+      }
+          
     }
   return (
   <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center bg-slate-50 px-4 py-12">
@@ -18,10 +28,6 @@ export  function Createworkspace() {
           placeholder="Enter workspace name"
           {...register("workspace", {
             required: "workspace name is required",
-            pattern: {
-              value: /^\s*\S+(?:\s+\S+){2,49}\s*$/,
-              message: "Workspace name must be between 3 and 50 words",
-            },
           })}
         />
 
